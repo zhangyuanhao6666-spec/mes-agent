@@ -135,6 +135,8 @@ curl -s http://127.0.0.1:6006/chat \
 
 鉴权走 `POST /auth/login` 换取 Bearer token，角色（operator / process / quality / manager）决定可见文档类型与工位。演示账号见 `app/auth.py`，生产环境应替换为企业 SSO。
 
+> 演示账号的口令是明文写在 `app/auth.py` 里的（为了让人 clone 后能直接登录看效果）。**若把服务映射到公网，请先改掉这组口令并设置 `AUTH_SECRET`**，否则任何人都能以 `manager` 身份登录。
+
 ## 目录
 
 ```
