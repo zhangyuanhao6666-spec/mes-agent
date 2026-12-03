@@ -107,7 +107,7 @@ bash bin/stop_all.sh    # 全部停止
 | 拒答精确率 | 1.000 |
 | 延迟 P50 | 约 5.5 s（其中生成 4.9 s） |
 
-口径说明：该结果基于 `data/pack/03_eval/eval_questions_60.csv`，单卡 22 G，配置与本仓库 `app/config.py` 一致（`TOPK_FINAL=6`、`CITATION_LIMIT=2`、`MIN_SCORE=0.20`）。**主评测集现已扩至 200 题并被 `eval.py` 默认读取，覆盖 39/39 文档，但尚未在该规模上重跑**，因此不引用其分数。
+口径说明：该结果基于 `data/pack/03_eval/eval_questions_60.csv`，单卡 22 G，配置与本仓库 `app/config.py` 一致（`TOPK_FINAL=6`、`CITATION_LIMIT=2`、`MIN_SCORE=0.20`）。
 
 复现历史结果：
 
