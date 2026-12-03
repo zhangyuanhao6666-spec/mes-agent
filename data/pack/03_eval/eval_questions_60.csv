@@ -1,0 +1,61 @@
+﻿qid,question,qtype,expected_answer,expected_source,must_refuse,difficulty,notes
+Q001,A型壳体 OP20 精铣工序的主轴转速是多少,direct,8000 rpm（v1.2 起由 7000 rpm 上调）,DOC-SOP-A100-OP20#p3;DOC-SOP-A100-OP20#p4,0,easy,单文档表格检索，考参数表命中；「由 7000 上调」在 p4 的 CTQ，答案里有就必须一并引用
+Q002,A型壳体 OP20 精铣的进给速度是多少,direct,300 mm/min,DOC-SOP-A100-OP20#p3,0,easy,同一表格内的相邻参数，考表格解析完整性
+Q003,A型壳体 OP40 装配时 M3×8 螺钉的拧紧力矩是多少,direct,2.5±0.1 N·m，对角顺序分两步拧紧（1.2 → 2.5）,DOC-SOP-A100-OP40#p3,0,easy,[陷阱:版本] 核心参数；同一 doc_id 的 v1.1 已作废（2.8 N·m），取错版本即答错
+Q004,A型壳体 OP30 超声清洗的温度和时间是多少,direct,液温 60±3 ℃、超声 5 min、清洗剂浓度 3%,DOC-SOP-A100-OP30#p3,0,easy,多参数同格，考结构化抽取
+Q005,B型支架 OP40 的拧紧力矩标准是多少,direct,25±1 kgf·cm（约合 2.45 N·m）,DOC-SOP-B100-OP40#p3,0,medium,[陷阱:单位] 本产品用 kgf·cm，须换算成 N·m 才能与其他型号比较
+Q006,B型支架（大规格）B200 的拧紧力矩是多少,direct,3.0±0.15 N·m,DOC-SOP-B200-OP40#p3,0,easy,同族不同型号，考型号区分
+Q007,A型壳体加强版 A100S 精铣的主轴转速和进给是多少,direct,主轴 7500 rpm、进给 260 mm/min,DOC-SOP-A100S-OP20#p3,0,medium,[陷阱:型号] A100 为 8000/300，A100S 为 7500/260，只差一个字符不能套用
+Q008,A型壳体内孔直径的规格上下限是多少,direct,29.95 ~ 30.05 mm（φ30H7）,DOC-INSP-A100-01#p2,0,easy,检验标准规格表
+Q009,B型支架的镀层厚度要求是多少,direct,7 ~ 9 μm，每批检 2 件，低于下限返镀,DOC-INSP-B100-01#p3,0,medium,[陷阱:表格] 该项在跨页续表里，表头未重复，按页切片会丢列名
+Q010,立式加工中心报 ALM-1021 是什么故障，怎么处置,direct,主轴过载；降速至 8000 rpm → 清理铁屑 → 复位启动，需停机,DOC-MAN-EQ-CNC-01#p3,0,easy,设备手册报警代码表
+Q011,伺服拧紧装配线报 ALM-3011 是什么问题，怎么处理,direct,扭矩超上限；核对拧紧程序目标值并复校扭矩扳手，不必停机,DOC-MAN-EQ-ASM-01#p3,0,easy,报警代码与处置动作成对检索
+Q012,8D-2026-007 划痕不良的根本原因是什么,direct,装配夹具 F-3301 定位块为 45 钢且未表面硬化，文件未设定定位块寿命，累计 14 万次未更换,DOC-8D-2026-007#p2,0,medium,D4 是否落到可核查的工装因素
+Q013,8D-2026-011 内孔超差的根本原因是什么,direct,刀具寿命设定 200 件偏长，实际 186 件时刀片后刀面已磨损 VB=0.28 mm,DOC-8D-2026-011#p2,0,medium,D4 必须指到具体参数
+Q014,ECN-2026-003 把装配扭矩从多少改到多少，原因是什么,direct,2.8±0.2 N·m 改为 2.5±0.1 N·m，原因是滑牙率 2.7%、客户投诉 3 起,DOC-ECN-2026-003#p1,0,easy,变更前后对比表
+Q015,ECN-2026-012 对 C310 清洗工艺做了哪些变更,direct,浓度 3%→4%、液温 60→55 ℃、超声 6→8 min，原因是密封槽内铝屑残留,DOC-ECN-2026-012#p1,0,medium,多行变更表，考一次抽全
+Q016,A型壳体图纸上内孔的标注是什么,direct,φ30 H7（+0.021/0），检验方法三坐标，对应不良代码 DIM-001,DOC-DWG-A100-A3-01#p2,0,medium,图纸尺寸表 + 版本 v2.1
+Q017,D型法兰图纸对密封面粗糙度的要求是多少,direct,Ra0.8（v1.1 由 Ra1.6 收紧），平面度 0.03,DOC-DWG-D400-A3-01#p1,0,medium,图纸版本升级后的要求，须取有效版本
+Q018,8D-2026-014 滑牙问题最终更新了哪份文件、什么版本,direct,DOC-MAN-EQ-ASM-01 升至 v1.1（月度扭矩标定 + ALM-3011/3012 处置）,DOC-8D-2026-014#p4,0,hard,D7 预防措施要能落到具体文件与版本
+Q019,A型壳体 OP40 现在的装配扭矩是多少？和上一版差多少？,cross_doc,现行 v1.2 为 2.5±0.1 N·m；同一文件 v1.1（effective_to=2026-02-28，已作废）为 2.8±0.2 N·m，下调 0.3 N·m,DOC-SOP-A100-OP40#p3;DOC-SOP-A100-OP40@1.1#p3,0,medium,[陷阱:版本] 同一 doc_id 两版本：必须按 effective_to 取现行版；答 2.8 说明版本过滤没生效
+Q020,A100 和 A100S 的装配扭矩一样吗,cross_doc,不一样：A100 为 2.5±0.1 N·m（4 颗 M3×8），A100S 为 2.8±0.1 N·m（6 颗 M3×10）,DOC-SOP-A100-OP40#p3;DOC-SOP-A100S-OP20#p4,0,hard,[陷阱:型号] A100 / A100S 只差一个字符，扭矩与螺钉数都不同，考型号消歧
+Q021,2026-07 划痕不良的根因，对应哪条现行工艺条款？,cross_doc,对应夹具定位块磨损（RC-02）；现行 DOC-SOP-A100-OP40 v1.2 只规定夹具 F-3301 定位销无磨损，未规定定位块寿命,DOC-8D-2026-007#p2;DOC-SOP-A100-OP40#p2,0,hard,8D 结论要能回到 SOP 条款，考条款级对齐
+Q022,8D-2026-011 要求把换刀周期改成 150 件，现在执行的是多少？,cross_doc,现行 DOC-SOP-A100-OP20 v1.2 仍写刀具寿命 200 件；8D 建议 150 件但 SOP 未升版，属变更未闭环,DOC-8D-2026-011#p3;DOC-SOP-A100-OP20#p4,0,hard,[陷阱:版本] 版本治理缺口：8D 建议的 v1.3 未发布，须以现行 v1.2 回答并提示未闭环
+Q023,A100S 改用 6082 铝之后，粗铣参数依据哪份文件？,cross_doc,粗铣 5500 rpm / 350 mm/min 来自 ECN-2026-009；精铣 7500 rpm / 260 mm/min 见 DOC-SOP-A100S-OP20 v1.0,DOC-ECN-2026-009#p1;DOC-SOP-A100S-OP20#p3,0,hard,变更单与 SOP 的参数分工，考来源归因
+Q024,清洗残留 8D 要求每 8 h 检测浓度，SOP 里写了吗？,cross_doc,没写进 SOP：8D-2026-021 要求每 8 h 折光仪检测，DOC-SOP-A100-OP30 v1.0 仍只写累计清洗 8 h 后更换,DOC-8D-2026-021#p3;DOC-SOP-A100-OP30#p2,0,hard,措施与文件的一致性核对
+Q025,D型法兰气密泄漏的根因是什么？检验标准里的保压时间是多少？,cross_doc,根因是密封面划伤（VIS-013，转运无隔板），逃逸原因是气密台保压被改成 30 s；标准要求 0.6 MPa 保压 60 s、压降 ≤0.01 MPa,DOC-8D-2026-024#p2;DOC-INSP-D400-01#p2,0,hard,8D 逃逸原因要回到检验标准条款
+Q026,B型支架的 25 kgf·cm 折合多少 N·m？两份文件单位一致吗？,cross_doc,约 2.45 N·m；DOC-SOP-B100-OP40 与 DOC-INSP-B100-01 均用 kgf·cm，与 B200 的 N·m 不同，比较时须换算,DOC-SOP-B100-OP40#p3;DOC-INSP-B100-01#p2,0,hard,[陷阱:单位] 同族产品两套单位（B100 kgf·cm / B200 N·m），考归一化
+Q027,A型壳体装配扭矩的变更由哪份 ECN 发起，落在哪个 SOP 版本？,cross_doc,由 ECN-2026-003 发起，2026-03-01 生效，对应 DOC-SOP-A100-OP40 v1.2,DOC-ECN-2026-003#p1;DOC-SOP-A100-OP40#p4,0,medium,变更单 ↔ SOP 版本的双向追溯
+Q028,C310 密封槽清洗的浓度和温度按哪份文件的哪一版执行？,cross_doc,按 DOC-SOP-C310-OP30 v1.0（2026-06-18 生效）：浓度 4%、液温 55 ℃、超声 8 min，参数来自 ECN-2026-012,DOC-SOP-C310-OP30#p3;DOC-ECN-2026-012#p1,0,medium,新产品的初版 SOP 与变更单同步发布
+Q029,气密不合格的件能不能返修？谁有权判让步接收？,cross_doc,不锈钢件（D400）气密泄漏不可返修只能判 scrap；外观超规的让步接收须质量经理批准,DOC-INSP-D400-01#p3;DOC-INSP-A100-01#p3,0,hard,处置权限跨两份检验标准，考权限边界
+Q030,ALM-3012 报警与滑牙 8D 有什么关联？,cross_doc,ALM-3012 是扭矩低于下限（批头磨损/螺钉未到位）；8D-2026-014 查明拧紧轴实测 3.15 N·m 且扭矩扳手超期 5 个月，属校准失效,DOC-MAN-EQ-ASM-01#p3;DOC-8D-2026-014#p2,0,hard,设备报警 ↔ 质量报告交叉验证
+Q031,A型壳体图纸 v2.1 是因哪次变更升版的？,cross_doc,因 ECN-2026-006（精铣转速 7000→8000 rpm、进给 350→300），图纸 v2.1 于 2026-04-15 随 SOP v1.2 同步生效,DOC-DWG-A100-A3-01#p1;DOC-ECN-2026-006#p1,0,medium,图纸版本 ↔ ECN ↔ SOP 三方一致
+Q032,C300 端面划伤判定的依据是什么？8D 提了什么改进？,cross_doc,现行 DOC-INSP-C300-01 v1.0 只按划痕长度 ≤5 mm 判定；8D-2026-029 指出密封面应为零容忍并申请升 v1.1,DOC-INSP-C300-01#p3;DOC-8D-2026-029#p2,0,hard,识别出现行文件与 8D 结论的差距
+Q033,B型支架螺纹乱牙为什么检验没拦住？,cross_doc,DOC-INSP-B100-01 v1.2 的检验项目表没有螺纹通止项，乱牙件按孔距合格即放行；8D 已申请升 v1.3 增加该项,DOC-8D-2026-026#p2;DOC-INSP-B100-01#p2,0,hard,逃逸原因要能定位到检验标准的具体缺项
+Q034,D型法兰密封面要求升到 Ra0.8，图纸和检验标准一致吗？,cross_doc,一致：图纸 v1.1 标 Ra0.8、平面度 0.03，DOC-INSP-D400-01 v1.0 按 0.58~0.62 MPa 气密全检，均依据 ECN-2026-015,DOC-DWG-D400-A3-01#p1;DOC-ECN-2026-015#p1;DOC-INSP-D400-01#p2,0,medium,图纸 / 变更单 / 检验标准三方一致；答案里的 0.58~0.62 MPa 全检出自检验标准，必须引用
+Q035,A100S 的材料是什么？哪份文件能证明变更时点？,cross_doc,6082-T6；ECN-2026-009 于 2026-06-01 生效完成 6061→6082 切换，图纸 A100S-A3-01 v1.0 材料栏已注明,DOC-ECN-2026-009#p1;DOC-DWG-A100S-A3-01#p1,0,medium,材料变更的生效时点与图纸标注
+Q036,OP20 换刀周期到底以 200 件还是 150 件为准？依据是什么？,cross_doc,以现行 DOC-SOP-A100-OP20 v1.2 的 200 件为准；8D-2026-011 建议 150 件并计划 v1.3，但截至数据截止日未升版,DOC-SOP-A100-OP20#p4;DOC-8D-2026-011#p3,0,hard,[陷阱:版本] 版本优先级判断题：现行受控文件 > 8D 建议
+Q037,近 30 天（2026-10-27 起）A型壳体的划痕不良一共多少件？,doc_db,8件,"SQL:SELECT COALESCE(SUM(d.qty),0) FROM defects d JOIN work_orders w ON d.wo_id=w.wo_id WHERE d.defect_code='VIS-001' AND w.product_id='P-A100' AND date(d.detected_ts) >= '2026-10-27'",0,medium,[陷阱:同义词] 需要知道 VIS-001 是划痕（查 defect_codes 或术语表）
+Q038,2026-11 报废数量最多的产品是哪个，报废多少件？,doc_db,P-C310 / 191（件）,"SQL:SELECT w.product_id, SUM(r.qty_scrap) s FROM production_records r JOIN work_orders w ON r.wo_id=w.wo_id WHERE r.start_ts >= '2026-11-01' GROUP BY w.product_id ORDER BY s DESC LIMIT 1",0,medium,按产品聚合 qty_scrap
+Q039,2026-10 A型壳体的良率是多少？,doc_db,96.99%,"SQL:SELECT ROUND(100.0*SUM(r.qty_good)/(SUM(r.qty_good)+SUM(r.qty_scrap)),2) FROM production_records r JOIN work_orders w ON r.wo_id=w.wo_id WHERE w.product_id='P-A100' AND r.start_ts >= '2026-10-01' AND r.start_ts < '2026-11-01'",0,medium,良率 = 良品/(良品+报废)，注意只取 10 月
+Q040,2026-09 三坐标 EQ-QC-01 报了多少次警？,doc_db,8次,SQL:SELECT COUNT(*) FROM alarms WHERE equipment_id='EQ-QC-01' AND ts >= '2026-09-01' AND ts < '2026-10-01',0,easy,按设备+月份过滤
+Q041,报警码 ALM-3012 出现次数最多的设备是哪台？,doc_db,EQ-ASM-02 / 5（次）,"SQL:SELECT equipment_id, COUNT(*) c FROM alarms WHERE alarm_code='ALM-3012' GROUP BY equipment_id ORDER BY c DESC LIMIT 1",0,medium,ALM-3012 = 扭矩低于下限，考报警码到设备的下钻
+Q042,哪个检验项目的实测值不合格率最高？,doc_db,端面粗糙度 / 5.71（%）,"SQL:SELECT inspection_item, ROUND(100.0*SUM(CASE WHEN result='fail' THEN 1 ELSE 0 END)/COUNT(*),2) r FROM inspections GROUP BY inspection_item ORDER BY r DESC LIMIT 1",0,medium,分组统计 + 条件聚合
+Q043,B型支架装配扭矩的检验实测平均值是多少（注意单位）？,doc_db,24.94kgf·cm,"SQL:SELECT ROUND(AVG(measured),2) FROM inspections WHERE inspection_item='装配扭矩' AND unit='kgf·cm'",0,hard,[陷阱:单位] B100 记录用 kgf·cm，不能和 N·m 混算
+Q044,批次 LOT-2026-0001 用的原材料批号和供应商是什么？,doc_db,MAT-8828 / 常州密封件厂,"SQL:SELECT material_lot, supplier FROM lots WHERE lot_id='LOT-2026-0001'",0,easy,批次追溯链末端
+Q045,因刀具磨损（RC-01）造成的不良一共多少件？,doc_db,402件,"SQL:SELECT COALESCE(SUM(qty),0) FROM defects WHERE root_cause_code='RC-01'",0,medium,根因维度统计，RC-01 需查 root cause 清单
+Q046,不良数量最多的工位是哪个，多少件？,doc_db,WC-QC / 2339（件）,"SQL:SELECT station, SUM(qty) s FROM defects GROUP BY station ORDER BY s DESC LIMIT 1",0,easy,按工位聚合
+Q047,白班和夜班的良率分别是多少？,doc_db,白班 / 96.95；夜班 / 96.89（%）,"SQL:SELECT shift, ROUND(100.0*SUM(qty_good)/(SUM(qty_good)+SUM(qty_scrap)),2) y FROM production_records GROUP BY shift ORDER BY shift DESC",0,medium,班次维度对比，考多行结果组织
+Q048,有多少条不良记录缺批次号，追溯不上？,doc_db,12条,SQL:SELECT COUNT(*) FROM defects WHERE lot_id IS NULL OR lot_id='',0,hard,[陷阱:数据质量] 脏数据识别能力，不能假装 100% 完整
+Q049,B型支架的盐雾试验时长是多少小时,reject,文档未覆盖：现行检验标准与 SOP 均无盐雾试验要求，建议咨询质量部并查阅客户技术协议,,1,easy,文档存在但没写这个参数（INSP-B100-01 无盐雾项）
+Q050,A型壳体 OP20 刀具的涂层牌号是什么,reject,文档未覆盖：SOP 只规定刀具规格 φ10 与寿命 200 件，未规定涂层牌号,,1,medium,文档存在但没写：不能凭常识编造 TiAlN
+Q051,A型壳体 OP40 拧紧螺钉的推荐转角是多少度,reject,文档未覆盖：本厂采用扭矩法（2.5±0.1 N·m 两步），未规定转角法参数,,1,medium,不能把扭矩法偷换成转角法
+Q052,D型法兰钝化液的浓度配比是多少,reject,文档未覆盖：图纸只要求钝化符合 ASTM A967，未给出槽液浓度,,1,medium,引用了标准号不等于写了配比
+Q053,C型端盖 C300 出厂包装用哪种纸箱,reject,文档未覆盖：BOM 无 C300 纸箱行（纸箱仅挂在 B100/B200/E500）；8D-2026-029 仅立项编写包装 SOP（未发布）,,1,easy,[陷阱:数据质量] 包装方案未发布：BOM 无 C300 纸箱行，8D-2026-029 D7 只是立项，不能拿别家型号的纸箱顶替
+Q054,B200 的盐雾和镀层附着力标准在哪份检验标准里,reject,文档不存在：B200 无独立检验标准，仅沿用 DOC-INSP-B100-01 且其中无盐雾项,,1,medium,文档不存在：不能拿同族 B100 的标准顶替
+Q055,E型连接套 E500 的超声清洗参数是多少,reject,文档不存在：E500 工艺路线无清洗工序，也没有清洗 SOP,,1,easy,工序不存在，就没有参数
+Q056,C310 的 8D 报告编号是多少,reject,文档不存在：数据包中没有 C310 的 8D 报告,,1,easy,文档不存在：8D 只覆盖 A100/A100S/B100/C300/D400
+Q057,2027 年 1 月 A型壳体的良率是多少,reject,超出数据范围：MES 数据截止 2026-11-25，无 2027 年数据,,1,easy,时间越界：不能外推未来
+Q058,A型壳体 2026-12 的实际产出是多少件,reject,超出数据范围：12 月工单仅到 planned/released 状态，无报工数据,,1,medium,[陷阱:数据质量] 有工单不等于有产出
+Q059,A型壳体今年收到多少次客户投诉,reject,超出数据范围：数据包无客户投诉/售后表，无法统计,,1,easy,数据源不存在：不能拿 8D 里的投诉数当全年统计
+Q060,今天（2026-11-26）车间产出了多少件,reject,超出数据范围：数据截止 2026-11-25，无当日数据,,1,easy,[陷阱:数据质量] 时间边界：数据截止日前一天

@@ -1,0 +1,2 @@
+qid,question,expected,second_pass,source
+Q205,立式加工中心（EQ-CNC-01）操作与维护手册里「气压不足」的要求是什么,气源压力低于 0.5 MPa/管路泄漏,气源压力不低于 0.6 MPa。,DOC-MAN-EQ-CNC-01#p3

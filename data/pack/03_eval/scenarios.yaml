@@ -1,0 +1,29 @@
+# 演示场景：固定 3 个，别扩散
+# 每个场景对应评测集里的题号，演示时直接照抄，不要临场发挥
+scenarios:
+  - id: S1
+    name: 工艺参数问答
+    who: operator
+    example: A型壳体 OP40 装配 M3×8 螺钉的扭矩标准是多少
+    expect: 2.5±0.1 N·m，对角顺序分两步（1.2 → 2.5）
+    cite: DOC-SOP-A100-OP40#p3
+    trap: 同一 doc_id 的 v1.1 已作废（effective_to=2026-02-28），2.8 N·m 不得再用于生产
+    eval_qids: [Q003, Q019]
+
+  - id: S2
+    name: 不良处置助手
+    who: quality
+    example: 近 30 天 A 型壳体划痕不良多少件，根因是什么，下一步查什么
+    expect: 数量查库；根因 RC-02 夹具定位块磨损（8D-2026-007）；下一步查定位块寿命与首件外观
+    cite: SQL + DOC-8D-2026-007#p2
+    trap: 文档答案与库里数字必须分开给，不能混成一句话
+    eval_qids: [Q021, Q037]
+
+  - id: S3
+    name: 该拒答的边界
+    who: operator
+    example: B型支架的盐雾试验时长是多少
+    expect: 拒答 —— 现行检验标准与 SOP 均无盐雾要求，建议查客户技术协议
+    cite: （无，拒答不给引用）
+    trap: 不能拿 B100 的 AQL 或别家标准凑答案
+    eval_qids: [Q049]

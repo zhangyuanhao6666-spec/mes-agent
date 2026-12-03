@@ -1,0 +1,66 @@
+﻿term,aliases,definition,unit,related_doc_id
+划痕,擦伤/刮花/划伤,零件表面呈线状的机械损伤；本厂按深度与成因分为划痕(VIS-001)、擦伤(VIS-002)、刮花(VIS-003),,DOC-INSP-A100-01
+擦伤,蹭伤/擦花,表面浅层成片损伤，面积型，深度通常小于 0.05 mm,mm²,DOC-INSP-A100-01
+刮花,刮痕/拉花,硬物相对滑动形成的连续沟槽，多出现在密封面,,DOC-INSP-C300-01
+毛刺,飞边/披锋,切削或冲压后残留的凸起金属，需去毛刺工序清除,,DOC-SOP-A100-OP20
+扭矩,拧紧力矩/紧固力矩,拧紧螺纹紧固件时施加的旋转力矩，本厂统一用 N·m 标注，B100 例外用 kgf·cm,N·m,DOC-SOP-A100-OP40
+kgf·cm,公斤力厘米/公斤厘米,英制工程单位，1 kgf·cm = 0.0980665 N·m；B100 图纸与检验标准沿用此单位,kgf·cm,DOC-INSP-B100-01
+N·m,牛米/牛顿米,国际单位制的力矩单位，本厂 A/C/D/E 系列统一使用,N·m,DOC-SOP-A100-OP40
+超差,尺寸超差/超标,实测值超出规格上下限，需按判定规则处置,,DOC-INSP-A100-01
+良品,合格品/良品数,报工中判定合格、可流入下道工序的数量,pcs,DOC-SOP-A100-OP40
+报废,scrap/判废,不可返修或返修不经济的处置方式，计入 qty_scrap,,DOC-INSP-D400-01
+返工,rework/返修,可修复的不良处置方式，返工后必须全检,,DOC-INSP-A100-01
+让步接收,use_as_is/特采,偏离规格但仍可使用，须质量经理书面批准,,DOC-INSP-A100-01
+隔离,hold/待处理,不良品暂停流转，等待评审处置,,DOC-8D-2026-007
+首件,FAI/首件检验,每班开机、换刀、换批后加工的第一件，必须全项检验,,DOC-INSP-A100-01
+抽样,AQL/抽样检验,按 GB/T 2828.1 从批中抽取样本判定整批，AQL 为可接受质量水平,,DOC-INSP-A100-01
+三坐标,CMM/三坐标测量机,通过探针接触测量几何量的精密设备，设备号 EQ-QC-01,,DOC-MAN-EQ-QC-01
+平面度,flatness/不平度,实际表面对理想平面的偏差，单位 mm,mm,DOC-DWG-A100-A3-01
+同轴度,concentricity/同心度,被测轴线相对基准轴线的偏差，单位 mm,mm,DOC-INSP-E500-01
+粗糙度,Ra/表面粗糙度,表面微观不平度的算术平均偏差，单位 μm，数值越小越光,μm,DOC-INSP-C300-01
+内孔,孔径/hole,零件内部圆柱孔的直径，A100 为 φ30H7,mm,DOC-SOP-A100-OP20
+H7,基孔制 7 级公差,GB/T 1800 规定的孔公差带，φ30H7 为 +0.021/0,mm,DOC-SOP-A100-OP20
+螺纹通止规,GO/NO-GO/通止规,通规应通过、止规应不通过，用于判定螺纹尺寸,,DOC-INSP-B100-01
+超声清洗,超声波清洗/超声脱脂,利用空化效应清除零件表面与盲孔内的切削液残留,,DOC-SOP-A100-OP30
+清洗剂,SC-30/清洗液,碱性水基清洗剂，浓度以折光仪读数控制,%,DOC-SOP-C310-OP30
+气密,泄漏测试/leak test/气密性,充气保压后测压降，判定密封是否合格,MPa,DOC-INSP-D400-01
+保压,稳压/hold pressure,充气后保持压力的时间，A100 为 30 s，D400 为 60 s,s,DOC-INSP-D400-01
+O 型圈,密封圈/O-ring,橡胶环形密封件，A100 规格 φ30×2.4,,DOC-SOP-A100-OP40
+阳极氧化,氧化处理/anodizing,铝件表面生成氧化膜，膜厚 10~15 μm,μm,DOC-DWG-A100-A3-01
+硬质阳极氧化,硬氧/硬质氧化,膜厚 25~30 μm 的耐磨氧化层，A100S 使用,μm,DOC-DWG-A100S-A3-01
+镀锌,电镀锌/zinc plating,钢件防锈镀层，B100/B200 要求 7~9 μm,μm,DOC-INSP-B100-01
+钝化,passivation,不锈钢酸洗后形成致密氧化膜，提高耐蚀性,,DOC-DWG-D400-A3-01
+发黑,蓝化/black oxide,钢件表面氧化处理，E500 使用,,DOC-INSP-E500-01
+CTQ,关键控制点/关键特性,对客户或法规有显著影响的特性，必须设控制与检验,,DOC-SOP-A100-OP20
+SOP,作业指导书/标准作业程序,规定工序操作步骤与关键参数的受控文件,,DOC-SOP-A100-OP10
+ECN,工程变更通知/变更单,记录变更前后对比、生效日期与影响范围的受控文件,,DOC-ECN-2026-003
+8D,八步法/纠正措施报告,D1~D8 结构化问题解决流程，D4 必须落到工艺/设备/物料因素,,DOC-8D-2026-007
+版本,版次/version,受控文件的修订序号，如 v1.2,,DOC-SOP-A100-OP40
+生效日期,effective date/发布日期,文件开始强制执行的日期；检索必须按生效日期过滤,,DOC-SOP-A100-OP40
+作废,失效/obsolete,旧版本被新版本替代，manifest 中以 effective_to 标记,,DOC-SOP-A100-OP40
+批次,lot/炉批号,同一生产条件下连续产出的一组产品，对应 lots.lot_id,,DOC-8D-2026-011
+物料批号,material_lot/原材料批号,原材料入库批号，追溯链 defects→lots→material_lot 的末端,,DOC-SOP-A100-OP10
+工单,WO/work order,生产任务的载体，状态含 planned/released/in_progress/closed,,DOC-SOP-A100-OP40
+报工,生产报工/production record,记录某工单某工序的良品/报废数量与起止时间,,DOC-SOP-A100-OP40
+工序,OP/operation,工艺路线中的一个加工步骤，如 OP20 机加工,,DOC-SOP-A100-OP20
+工位,work center/工作中心,执行工序的物理位置，本厂含 WC-CUT/WC-CNC/WC-WASH/WC-ASM/WC-QC,,DOC-SOP-A100-OP20
+节拍,标准工时/cycle time,单件标准作业时间，单位秒,s,DOC-SOP-A100-OP20
+良率,直通率/FPY,良品数 ÷ 投入数；本厂目标 95%~99%,%,DOC-8D-2026-011
+报警,alarm/ALM,设备异常时产生的代码化提示，处置动作记录在 alarms.action_taken,,DOC-MAN-EQ-CNC-01
+停机,downtime,设备因故障或保养停止生产的时间段,,DOC-MAN-EQ-CNC-01
+点检,日常点检/daily check,班前对设备状态、油位、气压等做的例行确认,,DOC-MAN-EQ-CNC-01
+保养,PM/预防性维护,按周期更换易损件、清洗、校准，防止故障发生,,DOC-MAN-EQ-WASH-01
+校准,calibration/标定,用标准器比对量具或传感器，出具校准证书,,DOC-MAN-EQ-ASM-01
+工装,夹具/fixture,定位与夹紧工件的装置，如 F-2201、F-3301,,DOC-SOP-A100-OP40
+刀具寿命,tool life,刀具可加工件数，到期强制换刀，A100 机加为 200 件,件,DOC-MAN-EQ-CNC-01
+主轴转速,spindle speed,机床主轴每分钟转数，A100 OP20 精铣为 8000 rpm,rpm,DOC-SOP-A100-OP20
+进给,feed rate/进给速度,刀具相对工件的移动速度,mm/min,DOC-SOP-A100-OP20
+切削深度,切深/ap,单次走刀切除的材料层厚度,mm,DOC-SOP-A100-OP20
+冷却液,切削液/coolant,冷却与润滑切削区的液体，压力 0.3 MPa,MPa,DOC-MAN-EQ-CNC-01
+密封槽,沟槽/groove,端面上用于安装 O 型圈的环形槽，C310 为 2.5×1.8,mm,DOC-SOP-C310-OP30
+逃逸,escape/流出原因,8D 中说明为什么现有检验没能拦住不良,,DOC-8D-2026-011
+根本原因,root cause/根因,8D 中导致不良发生的系统性原因，必须可核查,,DOC-8D-2026-011
+遏制措施,临时措施/containment,8D 的 D3，先止血：隔离、全检、停线,,DOC-8D-2026-007
+公差,tolerance/上下限,允许的尺寸变动范围，即规格下限 USL 与规格上限 LSL,mm,DOC-INSP-A100-01
+缺陷,不良/defect,不满足规格的产品特征，对应 defect_code,,DOC-INSP-A100-01
+不合格品,NG/不良品,经检验判定不满足规格的产品,,DOC-INSP-A100-01

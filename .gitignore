@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+
+# 依赖与工具缓存
+.pip-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 模型权重：体积过大，按 README「准备模型」一节单独下载
+models/
+
+# 运行时产物
+logs/
+.tmp/
+*.log
+
+# 外部数据集：UCI SECOM 有独立许可，且体积较大，不入库
+data/secom/
+data/secom.zip
+
+# 密钥与环境变量
+.env
+.env.*
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 终端录制文件
+*.cast
+
+# 本地备份文件
+*.bak
+*.bak.*
+*~

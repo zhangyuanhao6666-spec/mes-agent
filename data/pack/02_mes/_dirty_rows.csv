@@ -1,0 +1,45 @@
+﻿table,pk,issue
+defects,DF-000487,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000068,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-001348,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-001075,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000798,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000228,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000243,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000610,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000683,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000500,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000168,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+defects,DF-000100,lot_id 为空（批次追溯断链，用于测试 agent 的缺失值处理）
+production_records,PR-002622,operator_id 为空（人员未刷卡）
+production_records,PR-001374,operator_id 为空（人员未刷卡）
+production_records,PR-000475,operator_id 为空（人员未刷卡）
+production_records,PR-001106,operator_id 为空（人员未刷卡）
+production_records,PR-001742,operator_id 为空（人员未刷卡）
+production_records,PR-001384,operator_id 为空（人员未刷卡）
+production_records,PR-002748,operator_id 为空（人员未刷卡）
+production_records,PR-001206,operator_id 为空（人员未刷卡）
+defects,DF-000970,record_id 为空（离线补录，无法定位报工）
+defects,DF-001481,record_id 为空（离线补录，无法定位报工）
+defects,DF-000604,record_id 为空（离线补录，无法定位报工）
+defects,DF-000722,record_id 为空（离线补录，无法定位报工）
+defects,DF-001110,record_id 为空（离线补录，无法定位报工）
+defects,DF-001047,record_id 为空（离线补录，无法定位报工）
+inspections,IN-000004,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000005,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000006,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000020,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000021,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000022,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000031,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000037,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000042,单位写成 Nm（应 N·m），单位归一化测试
+inspections,IN-000046,单位写成 Nm（应 N·m），单位归一化测试
+production_records,PR-002344,end_ts 早于 start_ts（时间倒挂）
+production_records,PR-001575,end_ts 早于 start_ts（时间倒挂）
+production_records,PR-000341,end_ts 早于 start_ts（时间倒挂）
+production_records,PR-002112,end_ts 早于 start_ts（时间倒挂）
+production_records,PR-001782,end_ts 早于 start_ts（时间倒挂）
+defects,DF-001178,detected_ts 早于报工开始（时间倒挂）
+defects,DF-000115,detected_ts 早于报工开始（时间倒挂）
+defects,DF-000896,detected_ts 早于报工开始（时间倒挂）

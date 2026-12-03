@@ -1,0 +1,41 @@
+﻿doc_id,title,doc_type,product_id,work_center,version,effective_from,effective_to,owner,file_path,pages,language,confidentiality
+DOC-SOP-A100-OP10,A100 OP10 下料作业指导书,SOP,P-A100,WC-CUT,1.1,2025-11-01,,张建国,01_docs/DOC-SOP-A100-OP10_v1.1.md,5,zh,internal
+DOC-SOP-A100-OP20,A100 OP20 机加工作业指导书,SOP,P-A100,WC-CNC,1.2,2026-04-15,,张建国,01_docs/DOC-SOP-A100-OP20_v1.2.md,5,zh,internal
+DOC-SOP-A100-OP30,A100 OP30 超声清洗作业指导书,SOP,P-A100,WC-WASH,1.0,2025-11-01,,郑海,01_docs/DOC-SOP-A100-OP30_v1.0.md,5,zh,internal
+DOC-SOP-A100-OP40,A100 OP40 装配作业指导书,SOP,P-A100,WC-ASM,1.2,2026-03-01,,何静,01_docs/DOC-SOP-A100-OP40_v1.2.md,5,zh,internal
+DOC-SOP-A100-OP40,A100 OP40 装配作业指导书（作废版本，仅供追溯）,SOP,P-A100,WC-ASM,1.1,2025-09-01,2026-02-28,何静,01_docs/archive/DOC-SOP-A100-OP40_v1.1.md,5,zh,internal
+DOC-SOP-A100S-OP20,A100S OP20 机加工作业指导书,SOP,P-A100S,WC-CNC,1.0,2025-10-08,,张建国,01_docs/DOC-SOP-A100S-OP20_v1.0.md,5,zh,internal
+DOC-SOP-B100-OP20,B100 OP20 机加工作业指导书,SOP,P-B100,WC-CNC,1.0,2026-01-20,,邓超,01_docs/DOC-SOP-B100-OP20_v1.0.md,5,zh,internal
+DOC-SOP-B100-OP40,B100 OP40 装配作业指导书,SOP,P-B100,WC-ASM,2.0,2026-02-10,,邓超,01_docs/DOC-SOP-B100-OP40_v2.0.md,5,zh,internal
+DOC-SOP-B200-OP40,B200 OP40 装配作业指导书,SOP,P-B200,WC-ASM,1.1,2026-03-05,,邓超,01_docs/DOC-SOP-B200-OP40_v1.1.md,5,zh,internal
+DOC-SOP-C300-OP20,C300 OP20 机加工作业指导书,SOP,P-C300,WC-CNC,1.0,2026-05-12,,郑海,01_docs/DOC-SOP-C300-OP20_v1.0.md,5,zh,internal
+DOC-SOP-C310-OP30,C310 OP30 超声清洗作业指导书,SOP,P-C310,WC-WASH,1.0,2026-06-18,,郑海,01_docs/DOC-SOP-C310-OP30_v1.0.md,5,zh,internal
+DOC-SOP-D400-OP40,D400 OP40 装配作业指导书,SOP,P-D400,WC-ASM,1.0,2026-07-02,,何静,01_docs/DOC-SOP-D400-OP40_v1.0.md,5,zh,internal
+DOC-INSP-A100-01,A100 A型壳体 检验标准,INSPECTION,P-A100,WC-QC,2.0,2025-12-15,,李红梅,01_docs/DOC-INSP-A100-01_v2.0.md,4,zh,internal
+DOC-INSP-A100S-01,A100S A型壳体（加强版） 检验标准,INSPECTION,P-A100S,WC-QC,1.0,2025-10-08,,李红梅,01_docs/DOC-INSP-A100S-01_v1.0.md,4,zh,internal
+DOC-INSP-B100-01,B100 B型支架 检验标准,INSPECTION,P-B100,WC-QC,1.2,2026-02-10,,秦岚,01_docs/DOC-INSP-B100-01_v1.2.md,5,zh,internal
+DOC-INSP-C300-01,C300 C型端盖 检验标准,INSPECTION,P-C300,WC-QC,1.0,2026-05-12,,许峰,01_docs/DOC-INSP-C300-01_v1.0.md,4,zh,internal
+DOC-INSP-D400-01,D400 D型法兰 检验标准,INSPECTION,P-D400,WC-QC,1.0,2026-07-02,,冯雪,01_docs/DOC-INSP-D400-01_v1.0.md,4,zh,internal
+DOC-INSP-E500-01,E500 E型连接套 检验标准,INSPECTION,P-E500,WC-QC,1.1,2026-08-20,,韩冰,01_docs/DOC-INSP-E500-01_v1.1.md,4,zh,internal
+DOC-MAN-EQ-CNC-01,立式加工中心（EQ-CNC-01）操作与维护手册,MANUAL,,WC-CNC,1.3,2026-01-05,,罗成,01_docs/DOC-MAN-EQ-CNC-01_v1.3.md,5,zh,internal
+DOC-MAN-EQ-ASM-01,伺服拧紧装配线（EQ-ASM-01）操作与维护手册,MANUAL,,WC-ASM,1.1,2026-02-18,,高翔,01_docs/DOC-MAN-EQ-ASM-01_v1.1.md,5,zh,internal
+DOC-MAN-EQ-WASH-01,超声清洗机（EQ-WASH-01）操作与维护手册,MANUAL,,WC-WASH,1.0,2025-09-10,,谢军,01_docs/DOC-MAN-EQ-WASH-01_v1.0.md,5,zh,internal
+DOC-MAN-EQ-QC-01,三坐标测量机（EQ-QC-01）操作与维护手册,MANUAL,,WC-QC,1.2,2025-12-01,,曾勇,01_docs/DOC-MAN-EQ-QC-01_v1.2.md,5,zh,internal
+DOC-MAN-EQ-CUT-01,棒料切割机（EQ-CUT-01）操作与维护手册,MANUAL,,WC-CUT,1.0,2025-07-15,,罗成,01_docs/DOC-MAN-EQ-CUT-01_v1.0.md,5,zh,internal
+DOC-8D-2026-007,2026-07 A型壳体装配划痕不良 8D 报告,8D,P-A100,WC-ASM,1.0,2026-09-12,,张建国,01_docs/DOC-8D-2026-007_v1.0.md,4,zh,internal
+DOC-8D-2026-011,2026-07 A型壳体内孔超差 8D 报告,8D,P-A100,WC-CNC,1.1,2026-08-05,,郑海,01_docs/DOC-8D-2026-011_v1.1.md,4,zh,internal
+DOC-8D-2026-014,2026-09 A型壳体装配滑牙 8D 报告,8D,P-A100,WC-ASM,1.0,2026-09-28,,何静,01_docs/DOC-8D-2026-014_v1.0.md,4,zh,internal
+DOC-8D-2026-018,2026-09 A100S 装配异响 8D 报告,8D,P-A100S,WC-ASM,1.0,2026-10-10,,李红梅,01_docs/DOC-8D-2026-018_v1.0.md,4,zh,internal
+DOC-8D-2026-021,2026-10 A型壳体清洗残留 8D 报告,8D,P-A100,WC-WASH,1.0,2026-10-17,,谢军,01_docs/DOC-8D-2026-021_v1.0.md,4,zh,internal
+DOC-8D-2026-024,2026-10 D型法兰气密泄漏 8D 报告,8D,P-D400,WC-QC,1.0,2026-10-24,,冯雪,01_docs/DOC-8D-2026-024_v1.0.md,4,zh,internal
+DOC-8D-2026-026,2026-10 B型支架螺纹乱牙 8D 报告,8D,P-B100,WC-CNC,1.1,2026-11-03,,邓超,01_docs/DOC-8D-2026-026_v1.1.md,4,zh,internal
+DOC-8D-2026-029,2026-11 C型端盖端面划伤 8D 报告,8D,P-C300,WC-QC,1.0,2026-11-12,,秦岚,01_docs/DOC-8D-2026-029_v1.0.md,4,zh,internal
+DOC-ECN-2026-003,工程变更通知 ECN-2026-003（A100）,ECN,P-A100,,1.0,2026-03-01,,何静,01_docs/DOC-ECN-2026-003_v1.0.md,2,zh,internal
+DOC-ECN-2026-006,工程变更通知 ECN-2026-006（A100）,ECN,P-A100,,1.0,2026-04-15,,张建国,01_docs/DOC-ECN-2026-006_v1.0.md,2,zh,internal
+DOC-ECN-2026-009,工程变更通知 ECN-2026-009（A100S）,ECN,P-A100S,,1.0,2026-06-01,,张建国,01_docs/DOC-ECN-2026-009_v1.0.md,2,zh,internal
+DOC-ECN-2026-012,工程变更通知 ECN-2026-012（C310）,ECN,P-C310,,1.0,2026-06-18,,郑海,01_docs/DOC-ECN-2026-012_v1.0.md,2,zh,internal
+DOC-ECN-2026-015,工程变更通知 ECN-2026-015（D400）,ECN,P-D400,,1.0,2026-06-25,,何静,01_docs/DOC-ECN-2026-015_v1.0.md,2,zh,internal
+DOC-DWG-A100-A3-01,A100 零件图 A100-A3-01,DRAWING,P-A100,WC-CNC,2.1,2026-04-15,,张建国,01_docs/DOC-DWG-A100-A3-01_v2.1.md,2,zh,internal
+DOC-DWG-A100S-A3-01,A100S 零件图 A100S-A3-01,DRAWING,P-A100S,WC-CNC,1.0,2025-10-08,,张建国,01_docs/DOC-DWG-A100S-A3-01_v1.0.md,2,zh,internal
+DOC-DWG-C300-A4-02,C300 零件图 C300-A4-02,DRAWING,P-C300,WC-CNC,1.0,2026-05-12,,郑海,01_docs/DOC-DWG-C300-A4-02_v1.0.md,2,zh,internal
+DOC-DWG-D400-A3-01,D400 零件图 D400-A3-01,DRAWING,P-D400,WC-CNC,1.1,2026-07-02,,何静,01_docs/DOC-DWG-D400-A3-01_v1.1.md,2,zh,internal

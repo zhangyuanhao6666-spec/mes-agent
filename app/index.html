@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>工艺知识问答 · MES Agent</title>
+<style>
+/* ============================================================
+   Design tokens
+   色板取「受控文档 + 车间」的纸质与墨色，主色用深墨绿而非通用
+   科技蓝：这是质检/工艺工具，不是 AI 产品。
+   所有文字色对底色的对比度均 ≥ 4.5:1（--ink-3 实测 5.2:1）。
+   ============================================================ */
+:root{
+  --paper:#FAF9F7; --card:#FFFFFF; --sunken:#F4F2ED; --sunken-2:#EFEBE4;
+  --line:#E8E4DB; --line-2:#D5CFC2;
+  --ink:#1A1916; --ink-2:#4A463F; --ink-3:#6F6A60;
+
+  --brand:#1F4B43; --brand-2:#173A34; --brand-soft:#EBF1EF; --brand-line:#CFDFDA;
+
+  --ok:#2C6B4F; --ok-soft:#EAF3ED; --ok-line:#CFE3D7;
+  --warn:#8A5A10; --warn-soft:#FAF1E0; --warn-line:#EBDCBB;
+  --bad:#A03A2A; --bad-soft:#FAECE8; --bad-line:#EFD3CB;
+
+  --hl:#FFF3C4;
+
+  --r-sm:4px; --r:8px; --r-lg:12px;
+  --sh-1:0 1px 2px rgba(26,25,22,.05);
+  --sh-2:0 1px 2px rgba(26,25,22,.05), 0 10px 28px -18px rgba(26,25,22,.28);
+
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+
+  --w:880px;          /* 主区阅读宽度 */
+  --head-h:54px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow:hidden;
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:#DCE8E4;color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:var(--r-sm)}
+
+/* ============================================================
+   骨架：细头 + 主区滚动 + 底部常驻输入
+   ============================================================ */
+.app{height:100vh;display:flex;flex-direction:column}
+@supports (height:100dvh){ .app{height:100dvh} }
+
+/* ---------- 顶栏 ---------- */
+.top{
+  flex:none;height:var(--head-h);display:flex;align-items:center;gap:14px;
+  padding:0 24px;border-bottom:1px solid var(--line);background:rgba(250,249,247,.9);
+  backdrop-filter:saturate(150%) blur(10px);position:relative;z-index:20;
+}
+.mark{
+  flex:none;width:24px;height:24px;border-radius:6px;background:var(--brand);
+  display:grid;place-items:center;
+}
+.mark svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round}
+.top h1{font-size:15px;font-weight:600;letter-spacing:.005em;white-space:nowrap}
+.top .sub{font-size:12px;color:var(--ink-3);letter-spacing:.06em;padding-left:12px;border-left:1px solid var(--line-2);white-space:nowrap}
+.top .grow{flex:1}
+
+.sys{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.sys i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.sys.bad i{background:var(--bad)}
+.sys.load i{background:var(--ink-3);animation:blink 1.3s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+.ghost{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:var(--r-sm);
+  font-size:12.5px;color:var(--ink-2);border:1px solid transparent;
+  transition:background .13s,color .13s,border-color .13s;
+}
+.ghost:hover{background:var(--sunken);color:var(--ink);border-color:var(--line)}
+.ghost svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ghost .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+/* 新对话：有结果才出现，空态不占位 */
+#newBtn{display:none}
+.app.has #newBtn{display:inline-flex}
+
+/* ---------- 主滚动区 ---------- */
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;
+  display:flex;flex-direction:column}
+.wrap{width:100%;max-width:var(--w);margin:0 auto;padding:0 24px;
+  flex:1;display:flex;flex-direction:column}
+
+/* ---------- 空态：工具首页，不做宣言 ---------- */
+.blank{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 0 24px}
+.blank h2{
+  font-size:19px;line-height:1.45;font-weight:600;letter-spacing:-.005em;
+  color:var(--ink);margin-bottom:7px;text-wrap:balance;
+}
+.blank .lede{font-size:13.5px;line-height:1.7;color:var(--ink-3);max-width:46em;text-wrap:pretty}
+
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:36px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.cap{
+  display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;
+  align-items:start;gap:3px 11px;
+  text-align:left;padding:16px 17px;background:var(--card);transition:background .13s;
+}
+.cap:hover{background:var(--sunken)}
+.cap .ci{
+  grid-row:1/3;width:22px;height:22px;border-radius:5px;background:var(--sunken-2);
+  display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink-2);
+  margin-top:1px;transition:background .13s,color .13s;
+}
+.cap:hover .ci{background:var(--brand);color:#fff}
+.cap .ct{font-size:13.5px;font-weight:600;line-height:1.5}
+.cap .cd{font-size:12.5px;line-height:1.6;color:var(--ink-3)}
+
+/* ---------- 底部输入条 ---------- */
+.dock{
+  flex:none;position:relative;z-index:15;background:var(--paper);
+  border-top:1px solid transparent;transition:border-color .2s;
+}
+.app.has .dock{border-top-color:var(--line)}
+.dock-in{max-width:var(--w);margin:0 auto;padding:0 24px 18px}
+.app.has .dock-in{padding-top:14px}
+
+.field{
+  background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-lg);
+  box-shadow:var(--sh-2);transition:border-color .15s,box-shadow .15s;
+}
+.field:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,75,67,.08),var(--sh-2)}
+.field textarea{
+  display:block;width:100%;border:none;background:transparent;resize:none;outline:none;
+  padding:15px 18px 4px;font:16px/1.6 inherit;color:var(--ink);max-height:160px;
+  min-height:52px;
+}
+.app.has .field textarea{padding:12px 16px 2px;min-height:44px;font-size:15px}
+.field textarea::placeholder{color:var(--ink-3)}
+.field-f{display:flex;align-items:center;gap:12px;padding:4px 10px 10px 18px}
+.app.has .field-f{padding:2px 8px 8px 16px}
+.field-f .kh{font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.field-f kbd{
+  font-family:var(--mono);font-size:10.5px;border:1px solid var(--line-2);border-bottom-width:2px;
+  border-radius:3px;padding:0 4px;color:var(--ink-2);background:var(--sunken);
+}
+.go{
+  flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r);
+  background:var(--brand);color:#fff;font-size:14px;font-weight:550;letter-spacing:.01em;
+  transition:background .14s,opacity .14s;min-height:38px;
+}
+.go:hover:not(:disabled){background:var(--brand-2)}
+.go:disabled{opacity:.38;cursor:not-allowed}
+.go svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================
+   结果卡
+   ============================================================ */
+.ans{padding:30px 0 44px}
+.ans-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.vd{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:999px;border:1px solid transparent;letter-spacing:.01em;
+}
+.vd:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.vd.ok{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-line)}
+.vd.warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+.vd.bad{color:var(--bad);background:var(--bad-soft);border-color:var(--bad-line)}
+.facts{font-size:12px;color:var(--ink-3);font-family:var(--mono);letter-spacing:.01em}
+.ents{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:2px}
+.ent{
+  font-size:11.5px;font-family:var(--mono);color:var(--ink-2);background:var(--sunken);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:1px 7px;line-height:1.7;
+}
+.ans-h .grow{flex:1}
+
+/* 结论 */
+.verdict{
+  font-size:var(--vs,30px);line-height:1.36;font-weight:650;letter-spacing:-.015em;
+  color:var(--ink);margin-bottom:14px;text-wrap:pretty;font-variant-numeric:tabular-nums;
+}
+.body{
+  font-size:16.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;
+  font-variant-numeric:tabular-nums;text-wrap:pretty;
+}
+.note{
+  font-size:14.5px;line-height:1.8;color:var(--ink-2);margin-top:2px;
+  padding-left:13px;border-left:2px solid var(--line-2);font-variant-numeric:tabular-nums;
+}
+
+/* 数字上标：点击跳到引用 */
+sup.n{
+  display:inline-block;margin-left:2px;transform:translateY(-.15em);
+  font-family:var(--mono);font-size:10px;font-weight:600;line-height:1;
+  color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);
+  border-radius:3px;padding:2px 3px;cursor:pointer;transition:background .12s,color .12s;
+  white-space:nowrap;
+}
+sup.n:hover,sup.n.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+sup.n.q{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-line);font-size:9px;letter-spacing:.02em}
+sup.n.q:hover{background:var(--ok);color:#fff;border-color:var(--ok)}
+/* 未被任何引用支撑的数值 */
+.uns{
+  background:var(--bad-soft);border-bottom:1.5px dotted var(--bad);color:var(--bad);
+  padding:0 1px;cursor:help;
+}
+/* 数值 + 单位 + 上标整体不折行 */
+.nw{white-space:nowrap}
+/* 正文里被强调的关键数值（统计类答案） */
+.kn{background:#FFE7A3;box-shadow:inset 0 -2px 0 #EFC550;border-radius:2px;padding:0 3px;font-weight:600}
+
+/* ---------- 区块标题 ---------- */
+.sect{margin-top:34px}
+.sect-h{
+  display:flex;align-items:baseline;gap:9px;margin-bottom:12px;
+  padding-bottom:9px;border-bottom:1px solid var(--line);
+}
+.sect-h .t{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.sect-h .c{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.sect-h .grow{flex:1}
+.sect-h .act{font-size:11.5px;color:var(--ink-3);transition:color .13s}
+.sect-h .act:hover{color:var(--brand)}
+
+/* ---------- 引用 ---------- */
+.refs{display:flex;flex-direction:column;gap:10px}
+.ref{
+  border:1px solid var(--line);border-radius:var(--r);background:var(--card);
+  padding:13px 15px 14px;transition:border-color .15s,box-shadow .15s;position:relative;
+}
+.ref:hover{border-color:var(--line-2)}
+.ref.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,75,67,.07)}
+.ref-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.ref .no{
+  flex:none;width:17px;height:17px;border-radius:50%;background:var(--sunken-2);color:var(--ink-2);
+  font-family:var(--mono);font-size:9.5px;font-weight:600;display:grid;place-items:center;
+  transition:background .13s,color .13s;
+}
+.ref.on .no{background:var(--brand);color:#fff}
+.ref .doc{
+  font-family:var(--mono);font-size:12.5px;color:var(--ink);font-weight:600;letter-spacing:-.01em;
+  border:none;padding:0;background:none;text-align:left;
+}
+.ref .doc:hover{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.ref .v{
+  font-family:var(--mono);font-size:10.5px;color:var(--ok);background:var(--ok-soft);
+  border:1px solid var(--ok-line);border-radius:3px;padding:0 4px;line-height:1.6;
+}
+.ref .v.old{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+.ref .pg{
+  font-family:var(--mono);font-size:11px;color:var(--ink-2);background:var(--sunken);
+  border:1px solid var(--line);border-radius:3px;padding:0 5px;line-height:1.6;margin-left:auto;
+}
+.ref .tag{
+  font-size:10.5px;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);
+  border-radius:3px;padding:0 5px;line-height:1.6;letter-spacing:.02em;
+}
+.ref .sec{font-size:12px;color:var(--ink-3);margin-bottom:8px}
+.ref .qt{
+  font-size:13.5px;line-height:1.82;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  background:var(--sunken);border-radius:var(--r-sm);padding:10px 12px;word-break:break-word;
+}
+.ref .qt .h{background:var(--hl);color:var(--ink);border-radius:2px;padding:0 1px;font-weight:600}
+
+/* ---------- MES 查询 ---------- */
+.mes{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.mes-h{
+  display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--sunken);
+  border-bottom:1px solid var(--line);font-size:11.5px;color:var(--ink-3);
+}
+.mes-h .src{font-family:var(--mono);color:var(--ok)}
+.mes-h .grow{flex:1}
+.mes-b{padding:14px}
+.mes-key{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:5px;text-transform:uppercase}
+.mes-val{
+  font-family:var(--mono);font-size:30px;font-weight:600;color:var(--ink);line-height:1.2;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+.mes-val .u{font-size:14px;color:var(--ink-3);font-weight:400;margin-left:5px;letter-spacing:0}
+.mes-rows{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);line-height:1.9}
+.mes-rows .rw{padding:3px 0;border-bottom:1px dashed var(--line)}
+.mes-rows .rw:last-child{border-bottom:none}
+.mes-rows b{color:var(--ink);font-weight:600}
+.mes-err{font-size:13px;color:var(--bad);background:var(--bad-soft);border-radius:var(--r-sm);padding:9px 11px}
+.sqlbox{margin-top:2px}
+.sqlbox summary{
+  font-size:11.5px;color:var(--ink-3);cursor:pointer;list-style:none;padding:8px 14px;
+  border-top:1px solid var(--line);transition:color .13s;display:flex;align-items:center;gap:6px;
+}
+.sqlbox summary::-webkit-details-marker{display:none}
+.sqlbox summary:hover{color:var(--brand)}
+.sqlbox summary:before{content:"";width:0;height:0;border-left:4px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .15s}
+.sqlbox[open] summary:before{transform:rotate(90deg)}
+.sqlbox pre{
+  margin:0;padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.78;
+  color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line);
+  overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+}
+
+/* ---------- 检索路径 ---------- */
+.path{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.path > summary{
+  padding:11px 14px;font-size:12.5px;color:var(--ink-2);cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:8px;transition:background .13s;
+}
+.path > summary::-webkit-details-marker{display:none}
+.path > summary:hover{background:var(--sunken)}
+.path > summary:before{
+  content:"";width:0;height:0;border-left:4px solid var(--ink-3);border-top:3.5px solid transparent;
+  border-bottom:3.5px solid transparent;transition:transform .15s;flex:none;
+}
+.path[open] > summary:before{transform:rotate(90deg)}
+.path > summary .c{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-left:auto}
+.path-b{border-top:1px solid var(--line);padding:6px 14px 10px}
+.pr{
+  display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 0;
+  border-bottom:1px dashed var(--line);font-size:12px;
+}
+.pr:last-child{border-bottom:none}
+.pr .l{font-family:var(--mono);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .l b{color:var(--ink);font-weight:600}
+.pr .s{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.pr .bar{grid-column:1/-1;height:3px;background:var(--sunken-2);border-radius:2px;overflow:hidden;margin-top:2px}
+.pr .bar i{display:block;height:100%;background:var(--brand);opacity:.45;border-radius:2px}
+.pr.used .l b{color:var(--brand)}
+.pr .sn{grid-column:1/-1;color:var(--ink-3);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.path-note{
+  font-size:12px;line-height:1.7;color:var(--ink-3);padding:8px 0 9px;
+  border-bottom:1px solid var(--line);margin-bottom:2px;
+}
+
+/* ---------- 拒答 ----------
+   拒答是产品特性不是故障：不用报警色大块，改成左侧竖线的注记，
+   把「为什么没有」写得比「没有」更醒目。 */
+.refuse-lede{font-size:21px;line-height:1.55;font-weight:650;color:var(--ink);margin-bottom:16px;letter-spacing:-.01em}
+.refuse-note{
+  font-size:14.5px;line-height:1.85;color:var(--ink-2);max-width:42em;
+  padding:2px 0 2px 14px;border-left:2px solid var(--warn-line);
+}
+.refuse-note b{color:var(--ink);font-weight:600}
+.refuse-note + .sect{margin-top:26px}
+
+/* ---------- 加载 ---------- */
+.loading{padding:34px 0 44px}
+.loading .lq{font-size:14px;color:var(--ink-3);margin-bottom:20px;font-family:var(--mono)}
+.sk{height:12px;border-radius:3px;background:linear-gradient(90deg,var(--sunken-2) 25%,#F7F5F1 37%,var(--sunken-2) 63%);
+  background-size:400% 100%;animation:shim 1.5s ease infinite;margin-bottom:11px}
+.sk.a{width:46%;height:24px;border-radius:5px}
+.sk.b{width:92%}
+.sk.c{width:74%}
+.sk.d{width:38%}
+@keyframes shim{0%{background-position:100% 0}100%{background-position:0 0}}
+.timer{font-size:12px;color:var(--ink-3);font-family:var(--mono);display:flex;align-items:center;gap:8px;margin-top:18px}
+.timer i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:blink 1.1s infinite}
+
+/* ---------- 失败 ---------- */
+.fail{
+  border:1px solid var(--bad-line);border-radius:var(--r);background:var(--bad-soft);padding:15px 17px;
+}
+.fail .t{font-size:14px;font-weight:600;color:var(--bad);margin-bottom:5px}
+.fail .d{font-size:13.5px;line-height:1.7;color:var(--ink-2);word-break:break-word}
+
+/* ---------- 历史抽屉 ---------- */
+.scrim{
+  position:fixed;inset:0;background:rgba(26,25,22,.3);opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:28;backdrop-filter:blur(1px);
+}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:340px;max-width:88vw;background:var(--card);
+  border-left:1px solid var(--line-2);z-index:30;display:flex;flex-direction:column;
+  transform:translateX(101%);transition:transform .22s cubic-bezier(.32,.72,0,1);
+  box-shadow:-18px 0 48px -28px rgba(26,25,22,.4);
+}
+.drawer.on{transform:none}
+.drawer-h{
+  flex:none;height:var(--head-h);display:flex;align-items:center;gap:10px;
+  padding:0 16px;border-bottom:1px solid var(--line);
+}
+.drawer-h .t{font-size:13px;font-weight:600}
+.drawer-h .c{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.drawer-h .grow{flex:1}
+.drawer-b{flex:1;overflow-y:auto;padding:10px}
+.drawer-empty{padding:22px 10px;font-size:13px;color:var(--ink-3);line-height:1.8}
+
+.hitem{
+  display:block;width:100%;text-align:left;padding:10px 12px;border-radius:var(--r-sm);
+  border-left:2px solid transparent;margin-bottom:2px;transition:background .12s,border-color .12s;
+}
+.hitem:hover{background:var(--sunken)}
+.hitem.on{background:var(--sunken);border-left-color:var(--brand)}
+.hitem .q{
+  font-size:13px;line-height:1.55;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hitem .m{font-size:11px;color:var(--ink-3);margin-top:4px;font-family:var(--mono);display:flex;gap:7px}
+.hitem .m .r{color:var(--warn)}
+.hitem .m .b{color:var(--bad)}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);
+  background:var(--ink);color:#fff;font-size:12.5px;padding:8px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:60;
+  box-shadow:0 8px 26px rgba(26,25,22,.24);white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ============================================================
+   响应式
+   ---- 断点：1080（收窄边距）/ 760（单列 + 移动字号）
+   ============================================================ */
+@media (max-width:1080px){
+  :root{--w:100%}
+  .wrap{padding:0 20px}
+  .dock-in{padding:0 20px 14px}
+}
+@media (max-width:760px){
+  :root{--head-h:50px}
+  .top{padding:0 16px;gap:10px}
+  .top .sub{display:none}
+  /* 窄屏功能按钮收敛成图标，文字隐藏（保留 aria-label/title） */
+  .top .ghost .lbl{display:none}
+  .wrap{padding:0 16px}
+  .dock-in{padding:0 16px calc(12px + env(safe-area-inset-bottom,0px))}
+  .ans{padding:22px 0 32px}
+  .ans-h{gap:7px}
+  .ans-h .facts{font-size:11.5px}
+  .ans-h .ghost .lbl{display:none}
+  .ans-h .ghost{padding:6px 8px}
+  .ans-h .ghost svg{width:15px;height:15px}
+
+  /* 移动端正文放大到 17.5，满足可读性基线 */
+  .body{font-size:17.5px;line-height:1.78}
+  .note{font-size:16px;line-height:1.75}
+  .verdict{--vs:24px!important;font-size:24px}
+  .refuse-lede{font-size:17.5px}
+
+  .blank{padding:20px 0 8px;justify-content:flex-start}
+  .blank h2{font-size:17px}
+  .blank .lede{font-size:13px}
+  .caps{grid-template-columns:1fr;margin-top:24px}
+  .cap{padding:14px 15px}
+
+  .field textarea{font-size:16px;min-height:56px}   /* 防 iOS 聚焦缩放；高度容下两行占位文案 */
+  .field-f .kh{display:none}
+  .go{padding:9px 16px}
+  .app.has .dock-in{padding-top:10px}
+  .app.has .field textarea{min-height:52px}
+
+  .ref .qt{font-size:14px;line-height:1.78}
+  .mes-val{font-size:26px}
+  .drawer{width:100%;max-width:100vw}
+
+  /* 触摸目标 ≥44px */
+  .ghost{min-height:40px;padding:8px 10px}
+  .top #newBtn .lbl{display:none}   /* 390px 下顶栏放不下文字，收成图标 */
+  .sqlbox summary{padding:11px 14px}
+  .path > summary{padding:13px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ==================== 顶栏 ==================== -->
+  <header class="top">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M3 4.2h10M3 8h10M3 11.8h6"/></svg>
+    </span>
+    <h1>工艺知识问答</h1>
+    <span class="sub">受控文档 · MES 数据</span>
+    <span class="grow"></span>
+    <span class="sys load" id="sys"><i></i><span id="sysText">检查依赖</span></span>
+    <button class="ghost" id="newBtn" title="清空当前结果，回到起始页">
+      <svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg>
+      <span class="lbl">新对话</span>
+    </button>
+    <button class="ghost" id="histBtn" aria-expanded="false" aria-controls="drawer" title="最近查询">
+      <svg viewBox="0 0 16 16"><path d="M8 4.5v3.8l2.4 1.5M13.5 8A5.5 5.5 0 1 1 8 2.5"/></svg>
+      <span class="lbl">最近查询</span> <span class="n" id="histN">0</span>
+    </button>
+  </header>
+
+  <!-- ==================== 主滚动区 ==================== -->
+  <div class="scroll" id="scroll">
+    <div class="wrap">
+
+      <!-- 空态 -->
+      <section class="blank" id="blank">
+        <h2>查工艺参数、版本差异、生产统计</h2>
+        <p class="lede">
+          只答受控文件与 MES 数据里有的；同一编号多版本按生效日期取现行版；资料没有的直接说没有。
+        </p>
+        <div class="caps" id="caps">
+          <button class="cap" data-q="A型壳体 OP20 精铣工序的主轴转速是多少">
+            <span class="ci" aria-hidden="true">01</span>
+            <span class="ct">查参数</span>
+            <span class="cd">转速、扭矩、温度、压力，逐项给出所在页码</span>
+          </button>
+          <button class="cap" data-q="A型壳体 OP40 现在的装配扭矩是多少？和上一版差多少？">
+            <span class="ci" aria-hidden="true">02</span>
+            <span class="ct">看版本</span>
+            <span class="cd">同一编号多版本并存，只引现行版并说明差异</span>
+          </button>
+          <button class="cap" data-q="近30天 A型壳体的划痕不良一共多少件">
+            <span class="ci" aria-hidden="true">03</span>
+            <span class="ct">要统计</span>
+            <span class="cd">翻译成确定性 SQL 查 MES，给出语句与结果</span>
+          </button>
+          <button class="cap" data-q="B型支架的盐雾试验时长是多少小时">
+            <span class="ci" aria-hidden="true">04</span>
+            <span class="ct">试探边界</span>
+            <span class="cd">资料未覆盖时明确拒答，并指出缺的是哪一项</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <div id="out" aria-live="polite" aria-atomic="false"></div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 底部输入 ==================== -->
+  <div class="dock">
+    <div class="dock-in">
+      <div class="field">
+        <textarea id="q" rows="1" placeholder="描述你要查的工艺参数、不良现象或统计口径…"
+                  aria-label="输入问题"></textarea>
+        <div class="field-f">
+          <span class="kh">
+            <span><kbd>Enter</kbd> 提交</span>
+            <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+          </span>
+          <button class="go" id="go">
+            查询
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 历史抽屉 -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="最近查询" aria-hidden="true">
+  <div class="drawer-h">
+    <span class="t">最近查询</span>
+    <span class="c" id="drawerN">0</span>
+    <span class="grow"></span>
+    <button class="ghost" id="drawerClose" aria-label="关闭">
+      <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+  <div class="drawer-b" id="drawerB">
+    <p class="drawer-empty">还没有查询记录。<br>每次查询独立检索，互不影响上下文。</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+let toastT;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove("on"), 1700);
+}
+
+/* 接口文本的最小归一：只收空白与零宽字符。
+   后端已把表格行归一成「 · 」，前端不做语义清洗，只去掉
+   段落开头与分号后的 Markdown 列表符号（- 主轴转速 …）。 */
+const tidy = s => String(s == null ? "" : s)
+  .replace(/[\u200b-\u200f\u202a-\u202e]/g, "")
+  .replace(/[ \t\u00a0]+/g, " ")
+  .replace(/\s*\n\s*/g, " ")
+  .trim();
+
+const cleanQuote = s => tidy(s).replace(/(^|[；;])\s*[-–]\s+/g, "$1").trim();
+
+/* ============================================================
+   状态
+   ============================================================ */
+const S = { items: [], active: null, seq: 0, busy: false, drawer: false };
+const app = $("#app"), scroll = $("#scroll"), out = $("#out");
+
+/* ============================================================
+   健康检查
+   ============================================================ */
+async function health(){
+  const sys = $("#sys"), txt = $("#sysText");
+  const ac = new AbortController();
+  const to = setTimeout(() => ac.abort(), 6000);
+  try{
+    const r = await fetch("/healthz", {signal: ac.signal, cache: "no-store"});
+    const d = await r.json();
+    const ok = d.llm === "ok" && d.db === "ok";
+    sys.className = "sys" + (ok ? "" : " bad");
+    txt.textContent = ok ? "依赖正常" : "依赖异常 · 检索或模型不可用";
+  }catch(e){
+    sys.className = "sys bad";
+    txt.textContent = "服务不可达";
+  }finally{
+    clearTimeout(to);
+  }
+}
+health();
+setInterval(health, 60000);
+
+/* ============================================================
+   数字溯源
+   ------------------------------------------------------------
+   目标：答案里每个「带单位的量值」都挂上它来自哪一段引用。
+   三段判定，按优先级：
+     1) 该数值出现在某条文档引用的原文里   → 挂引用序号
+     2) 该数值命中 MES 查询结果             → 挂 Q
+     3) 后端判定为 unsupported_numbers      → 标红提示「未溯源」
+
+   排除区间（guard）：日期、文件编号、型号、工序号、版本号这些小
+   实体里的数字不参与标注，否则 2026-10-27 会被拆成 2026² 之类。
+   ============================================================ */
+
+const GUARD_RE = new RegExp([
+  "\\d{4}-\\d{2}-\\d{2}",              // 2026-10-27
+  "\\bv\\d+(?:\\.\\d+)*",              // v1.2
+  "\\b[A-Z]{1,6}-[A-Z0-9][A-Z0-9-]*",  // P-A100 / DOC-SOP-A100-OP20 / VIS-001
+  "\\b(?:OP|WC|EQ|CNC)\\d*[-A-Z0-9]*", // OP20 / WC-ASM
+  "\\b[A-Z]\\d+[A-Z]?\\b",             // A100 / A100S / M3
+  "\\d{4}\\s*年", "\\d{1,2}\\s*月"      // 2026年 / 3月
+].join("|"), "g");
+
+const NUM_RE = /(\d+(?:\.\d+)?(?:\s*[±~]\s*\d+(?:\.\d+)?)?)([ \t]*(?:N·m|kgf·cm|mm\/min|rpm|MPa|kPa|μm|µm|℃|°C|%|mm|kg|min|h|s|N|件|台|条|次|颗|套|处|人|批))?/g;
+
+/**
+ * 把纯文本渲染成带溯源标记的 HTML。
+ * @param {string} text   答案原文
+ * @param {Array}  cites  引用数组
+ * @param {Array}  rows   sql_rows
+ * @param {Array}  unsup  unsupported_numbers
+ * @param {object} opt    {emph:true} 时对统计类关键数值加浅底强调
+ */
+function trace(text, cites, rows, unsup, opt){
+  const src   = String(text || "");
+  const plain = esc(src);
+  opt = opt || {};
+
+  /* --- guard 区间（基于原文索引） --- */
+  const guards = [];
+  for (const m of src.matchAll(GUARD_RE)){
+    guards.push([m.index, m.index + m[0].length]);
+  }
+  const guarded = i => guards.some(g => i >= g[0] && i < g[1]);
+
+  /* --- 引用原文池：只收文档类引用，SQL 引用不参与数字匹配 --- */
+  const docCites = cites.map((c, i) => ({no: i + 1, kind: c.kind, q: tidy(c.quote).replace(/\s+/g, "")}))
+                        .filter(c => c.kind !== "sql");
+
+  const sqlVals = new Set();
+  (rows || []).forEach(r => (r || []).forEach(v => {
+    const t = String(v == null ? "" : v).trim();
+    if (t) sqlVals.add(t);
+  }));
+
+  const unsupSet = new Set((unsup || []).map(v => String(v).trim()));
+  const used = new Set();
+  let html = "", last = 0;
+
+  for (const m of plain.matchAll(NUM_RE)){
+    const idx = m.index;
+    if (guarded(idx)) continue;
+
+    const tok  = m[1];
+    const unit = m[2] || "";
+    const base = tok.split("±")[0].split("~")[0].trim();
+    if (!base || used.has(base)) continue;
+
+    /* 1) 未溯源数值：优先标红，优先级高于一切 */
+    if (unsupSet.has(base) || unsupSet.has(tok)){
+      used.add(base);
+      html += plain.slice(last, idx) + `<span class="uns" title="该数值没有出现在任何被引段落中，可能来自模型推断">${tok}</span>`;
+      last = idx + tok.length;
+      continue;
+    }
+
+    /* 2) 只标注带单位的量值；裸数字（年份、条数、序号）不标 */
+    if (!unit) continue;
+
+    const cand = tok.replace(/\s+/g, "");
+    let no = 0;
+    for (const c of docCites){
+      if (c.q.includes(cand) || c.q.includes(base)){ no = c.no; break; }
+    }
+
+    const full = tok + unit;
+    const inSql = sqlVals.has(base) || sqlVals.has(cand) || sqlVals.has(full.replace(/\s+/g, ""));
+
+    let mark = "";
+    if (no){
+      mark = `<sup class="n" data-no="${no}" title="出自引用 ${no}">${no}</sup>`;
+    } else if (inSql){
+      mark = `<sup class="n q" data-no="sql" title="来自 MES 查询结果">Q</sup>`;
+    } else {
+      continue;                       // 无出处也不在结果里，不硬标
+    }
+
+    used.add(base);
+    const piece = plain.slice(idx, idx + tok.length);
+    /* 统计类答案：数值加浅底，让「8 件」这类关键结论从长句里跳出来 */
+    const lead = (opt.emph && (inSql || no))
+      ? `<span class="kn">${piece}</span>`
+      : piece;
+
+    /* 数值 + 单位 + 上标必须整体不折行，否则 2.5±0.1 / N·m 会被拆到两行 */
+    const unitTxt = plain.slice(idx + tok.length, idx + full.length);
+    html += plain.slice(last, idx) + `<span class="nw">${lead}${unitTxt}${mark}</span>`;
+    last = idx + full.length;
+  }
+
+  html += plain.slice(last);
+  return html;
+}
+
+/* ============================================================
+   答案分层
+   ------------------------------------------------------------
+   现在的答案都带「口径 + 时间范围」了（如「近30天（…至…），…合计 8 件」），
+   所以按第一句切：够短的第一句提成结论，其余降为补充说明。
+   第一句过长则整体按正文排，避免 30px 大字撑成四行。
+   ============================================================ */
+const HERO_MAX = 52;
+
+function splitAnswer(text){
+  const s = tidy(text);
+  const i = s.indexOf("。");
+  if (i >= 8 && i <= HERO_MAX && s.length > i + 3){
+    return {lead: s.slice(0, i), rest: s.slice(i + 1).replace(/^[，、,]\s*/, "").trim()};
+  }
+  return {lead: s.replace(/。$/, ""), rest: ""};
+}
+
+/* ============================================================
+   渲染：单条结果
+   ============================================================ */
+const shortId = s => String(s == null ? "" : s).replace(/^DOC-/, "");
+
+function statusOf(d){
+  if (d.refused) return {cls: "warn", text: "文档未覆盖", kind: "refuse"};
+  if ((d.unsupported_numbers || []).length) return {cls: "bad", text: "含未溯源数值", kind: "warn"};
+  return {cls: "ok", text: "已溯源", kind: "ok"};
+}
+
+function fmtMs(ms){
+  if (ms == null) return "";
+  return ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(1) + " s";
+}
+
+/* 实体 chip：让用户看见系统把这个问法理解成了什么 */
+function entChips(ent){
+  if (!ent) return "";
+  const out = [];
+  (ent.product_ids || []).forEach(p => out.push(`<span class="ent">${esc(p)}</span>`));
+  if (ent.work_center) out.push(`<span class="ent">${esc(ent.work_center)}</span>`);
+  (ent.doc_types || []).forEach(t => out.push(`<span class="ent">${esc(t)}</span>`));
+  return out.join("");
+}
+
+/* ---- 引用区 ---- */
+function refsHtml(cites, activeNo){
+  if (!cites || !cites.length) return "";
+
+  /* 同一 doc_id 多版本并存时，低者为非现行 */
+  const maxV = {};
+  cites.forEach(c => {
+    const v = parseFloat(String(c.version).replace(/[^0-9.]/g, "")) || 0;
+    if (!(c.doc_id in maxV) || v > maxV[c.doc_id]) maxV[c.doc_id] = v;
+  });
+
+  return cites.map((c, i) => {
+    const no = i + 1;
+
+    /* MES 引用单独成块，不属于「文档出处」 */
+    if (c.kind === "sql") return "";
+
+    const ver = parseFloat(String(c.version).replace(/[^0-9.]/g, "")) || 0;
+    const isOld = ver < (maxV[c.doc_id] || 0);
+    const sec = tidy(c.section);
+    const isChg = /版本变更/.test(sec);
+    const quote = cleanQuote(c.quote);
+
+    const body = activeNo === no
+      ? esc(quote).replace(/(\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?)/g, '<span class="h">$1</span>')
+      : esc(quote);
+
+    return `<div class="ref${activeNo === no ? " on" : ""}" data-no="${no}" id="ref-${no}">
+      <div class="ref-h">
+        <span class="no">${no}</span>
+        <button class="doc" data-copy="${esc(c.doc_id)}@${esc(c.version)}#p${esc(c.page)}"
+                title="点击复制引用位置：${esc(c.doc_id)}@${esc(c.version)}#p${esc(c.page)}">${esc(c.doc_id)}</button>
+        <span class="v${isOld ? " old" : ""}"${isOld ? ' title="非现行版本，仅供追溯"' : ""}>v${esc(c.version)}</span>
+        ${isChg ? '<span class="tag" title="该段位于版本变更记录，数值可能是被替代的旧值">变更记录</span>' : ""}
+        <span class="pg">p${esc(c.page)}</span>
+      </div>
+      ${sec ? `<div class="sec">${esc(sec)}</div>` : ""}
+      <div class="qt">${body}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ---- MES 查询区 ---- */
+function mesHtml(d){
+  if (!d.sql) return "";
+  const rows = d.sql_rows || [];
+  const flat = rows.flat().map(v => String(v == null ? "" : v).trim());
+
+  /* 单值结果放大成指标；多值走逐行 */
+  let bodyHtml;
+  if (rows.length === 1 && flat.length === 1){
+    /* 从 SQL 里取列别名，避免用户只看到一个裸数字 */
+    const aliases = (d.sql.match(/\bAS\s+[A-Za-z_][A-Za-z0-9_]*/gi) || [])
+      .map(s => s.replace(/\bAS\s+/i, "")).pop();
+    const v = flat[0];
+    const mm = v.match(/^(-?[\d.]+)\s*(.*)$/);
+    bodyHtml = (aliases ? `<div class="mes-key">${esc(aliases)}</div>` : "")
+      + (mm
+        ? `<div class="mes-val">${esc(mm[1])}${mm[2] ? `<span class="u">${esc(mm[2])}</span>` : ""}</div>`
+        : `<div class="mes-val">${esc(v)}</div>`);
+  } else if (rows.length){
+    bodyHtml = `<div class="mes-rows">${rows.map(r =>
+      `<div class="rw">${r.map(v => `<b>${esc(v)}</b>`).join(" · ")}</div>`).join("")}</div>`;
+  } else {
+    bodyHtml = `<div class="mes-rows" style="color:var(--ink-3)">查询已执行，无返回行</div>`;
+  }
+
+  return `<section class="sect">
+    <div class="sect-h"><span class="t">MES 查询</span><span class="grow"></span>
+      <span class="c" style="font-family:var(--mono);color:var(--ink-3)">${esc(d.sql_source || "只读")}</span>
+    </div>
+    <div class="mes">
+      <div class="mes-h"><span>确定性 SQL 聚合</span><span class="grow"></span>
+        <span class="src">${rows.length} 行</span></div>
+      <div class="mes-b">${bodyHtml}</div>
+      ${d.sql_error ? `<div class="mes-b" style="padding-top:0"><div class="mes-err">${esc(d.sql_error)}</div></div>` : ""}
+      <details class="sqlbox"><summary>查看 SQL 语句</summary><pre>${esc(d.sql)}</pre></details>
+    </div>
+  </section>`;
+}
+
+/* ---- 检索路径 ----
+   open=true 仅用于拒答：此时列出「查过但都不含答案」的片段，
+   这句话本身是拒答的一部分说明；正常回答默认折叠，不出现该句。 */
+function pathHtml(ev, cites, open){
+  if (!ev || !ev.length) return "";
+  const max  = Math.max(...ev.map(e => e.score || 0), 1e-6);
+  const used = new Set((cites || []).map(c => c.doc_id + "|" + c.page));
+
+  return `<section class="sect">
+    <details class="path"${open ? " open" : ""}>
+      <summary>检索路径 · 命中 ${ev.length} 个片段<span class="c">按相关度排序</span></summary>
+      <div class="path-b">
+        ${open ? `<p class="path-note">下面是相关度最高的 ${ev.length} 个片段。它们主题相近，但没有一段写着该参数的具体数值，所以不拿来作答。</p>` : ""}
+        ${ev.map(e => {
+        const isUsed = used.has(e.doc_id + "|" + e.page);
+        const pct = Math.max(2, Math.round((e.score || 0) / max * 100));
+        return `<div class="pr${isUsed ? " used" : ""}">
+          <span class="l"><b>${esc(shortId(e.doc_id))}</b> v${esc(e.version)} · p${esc(e.page)}</span>
+          <span class="s">${(e.score || 0).toFixed(4)}</span>
+          <span class="sn">${esc(tidy(e.section) || "—")}${isUsed ? " · 已被引用" : ""}</span>
+          <span class="bar"><i style="width:${pct}%"></i></span>
+        </div>`;
+      }).join("")}</div>
+    </details>
+  </section>`;
+}
+
+/* ---- 拒答 ---- */
+function refuseHtml(d){
+  const ev = d.evidence || [];
+  /* 后端答「文档未覆盖：盐雾试验时长」，取冒号后的话题做标题 */
+  const m = tidy(d.answer).match(/^文档未覆盖\s*[:：]\s*(.+)$/);
+  const topic = m ? m[1] : tidy(d.answer).replace(/^文档未覆盖\s*[:：]?\s*/, "");
+  const title = topic ? `没有找到「${topic}」` : "没有找到可支撑的原文";
+
+  return `<article class="ans" data-id="${d.__id}">
+    <div class="ans-h">
+      <span class="vd warn">文档未覆盖</span>
+      <span class="facts">${fmtMs(d.latency_ms)} · 检索 ${ev.length} 个片段</span>
+      ${entChips(d.entities)}
+      <span class="grow"></span>
+      <button class="ghost" data-act="copy" aria-label="复制答案与出处">
+        <svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+        <span class="lbl">复制</span>
+      </button>
+    </div>
+    <p class="refuse-lede">${esc(title)}</p>
+    <p class="refuse-note">
+      受控文档与 MES 数据里都没有这一项。<b>这里不出答案</b>，因为拿相邻型号或相近工序的数字顶上，
+      比说没有更危险。可以换一个更具体的问法，或先确认该参数是否已纳入受控文件。
+    </p>
+    ${pathHtml(ev, [], true)}
+  </article>`;
+}
+
+/* ---- 正常作答 ---- */
+function answerHtml(d){
+  const st = statusOf(d);
+  const cites = d.citations || [];
+  const docCites = cites.filter(c => c.kind !== "sql");
+  const hasSql = !!d.sql;
+  const {lead, rest} = splitAnswer(d.answer);
+
+  /* 短结论用大字，长结论退为正文 */
+  const isHero = lead.length <= HERO_MAX && !rest.startsWith("（");
+  const heroSize = lead.length <= 26 ? "32px" : "26px";
+
+  /* 统计类答案（有 SQL）在正文里强调数值 */
+  const emph = hasSql;
+  let bodyHtml;
+
+  if (isHero){
+    bodyHtml = `<h2 class="verdict" style="--vs:${heroSize}">${trace(lead, cites, d.sql_rows, d.unsupported_numbers, {emph})}</h2>`
+             + (rest ? `<p class="note">${trace(rest, cites, d.sql_rows, d.unsupported_numbers, {emph})}</p>` : "");
+  } else {
+    bodyHtml = `<p class="body">${trace(d.answer, cites, d.sql_rows, d.unsupported_numbers, {emph})}</p>`;
+  }
+
+  return `<article class="ans" data-id="${d.__id}">
+    <div class="ans-h">
+      <span class="vd ${st.cls}">${st.text}</span>
+      <span class="facts">${fmtMs(d.latency_ms)}${docCites.length ? " · " + docCites.length + " 段出处" : ""}${hasSql ? " · 含 MES 查询" : ""}</span>
+      ${entChips(d.entities)}
+      <span class="grow"></span>
+      <button class="ghost" data-act="copy" aria-label="复制答案与出处">
+        <svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+        <span class="lbl">复制</span>
+      </button>
+    </div>
+
+    ${bodyHtml}
+
+    ${docCites.length ? `<section class="sect">
+      <div class="sect-h"><span class="t">出处</span><span class="c">${docCites.length}</span>
+        <span class="grow"></span>
+        <span class="act" style="cursor:default">点编号可复制引用位置</span></div>
+      <div class="refs">${refsHtml(cites, 0)}</div>
+    </section>` : ""}
+
+    ${mesHtml(d)}
+    ${pathHtml(d.evidence, cites)}
+  </article>`;
+}
+
+function renderOut(){
+  const it = S.items.find(x => x.id === S.active);
+  if (!it){ out.innerHTML = ""; return; }
+  const d = it.data;
+  out.innerHTML = d.refused ? refuseHtml(d) : answerHtml(d);
+}
+
+/* 回到起始页：清掉当前结果，历史仍留在抽屉里可切回 */
+function newChat(){
+  S.active = null;
+  out.innerHTML = "";
+  app.classList.remove("has");
+  $("#blank").style.display = "";
+  renderHist();
+  ta.value = ""; autoGrow();
+  scroll.scrollTop = 0;
+  ta.focus();
+}
+
+/* ============================================================
+   历史抽屉
+   ============================================================ */
+function renderHist(){
+  $("#histN").textContent = S.items.length;
+  $("#drawerN").textContent = S.items.length;
+  $("#histBtn").style.display = S.items.length ? "" : "none";
+  const b = $("#drawerB");
+  if (!S.items.length){
+    b.innerHTML = `<p class="drawer-empty">还没有查询记录。<br>每次查询独立检索，互不影响上下文。</p>`;
+    return;
+  }
+  b.innerHTML = S.items.slice().reverse().map(it => {
+    const st = statusOf(it.data);
+    const cls = st.kind === "refuse" ? "r" : (st.kind === "warn" ? "b" : "");
+    const label = st.kind === "refuse" ? "未覆盖" : (st.kind === "warn" ? "未溯源" : fmtMs(it.data.latency_ms));
+    return `<button class="hitem${it.id === S.active ? " on" : ""}" data-id="${it.id}">
+      <span class="q">${esc(it.q)}</span>
+      <span class="m"><span class="${cls}">${label}</span><span>${(it.data.citations || []).length} 引用</span></span>
+    </button>`;
+  }).join("");
+}
+
+function setDrawer(on){
+  S.drawer = on;
+  $("#drawer").classList.toggle("on", on);
+  $("#scrim").classList.toggle("on", on);
+  $("#drawer").setAttribute("aria-hidden", String(!on));
+  $("#histBtn").setAttribute("aria-expanded", String(on));
+  if (on) $("#drawerClose").focus();
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+const ta = $("#q"), go = $("#go");
+
+function autoGrow(){
+  ta.style.height = "auto";
+  ta.style.height = Math.min(ta.scrollHeight, 160) + "px";
+}
+ta.addEventListener("input", autoGrow);
+ta.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); submit(); }
+});
+
+/* 全局快捷键 */
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){
+    e.preventDefault(); ta.focus(); ta.select();
+  }
+  if (e.key === "Escape" && S.drawer) setDrawer(false);
+});
+
+/* 事件委托 */
+document.addEventListener("click", e => {
+
+  /* 数字上标 → 引用卡 */
+  const sup = e.target.closest("sup.n");
+  if (sup){
+    const no = sup.dataset.no;
+    if (no === "sql"){
+      const mes = out.querySelector(".mes");
+      if (mes){ mes.scrollIntoView({block: "center", behavior: "smooth"}); }
+      return;
+    }
+    const n = Number(no);
+    $$("sup.n.on").forEach(x => x.classList.remove("on"));
+    sup.classList.add("on");
+    const card = document.getElementById("ref-" + n);
+    if (card){
+      $$(".ref.on").forEach(x => x.classList.remove("on"));
+      card.classList.add("on");
+      card.scrollIntoView({block: "center", behavior: "smooth"});
+    }
+    return;
+  }
+
+  /* 复制引用位置 */
+  const docBtn = e.target.closest("[data-copy]");
+  if (docBtn){
+    copyText(docBtn.dataset.copy, "已复制引用位置");
+    return;
+  }
+
+  /* 复制答案 */
+  const act = e.target.closest("[data-act='copy']");
+  if (act){
+    const it = S.items.find(x => x.id === S.active);
+    if (!it) return;
+    const d = it.data;
+    const refs = (d.citations || []).map((c, i) =>
+      `[${i + 1}] ${c.doc_id} v${c.version} p${c.page}${c.section ? " " + c.section : ""}`).join("\n");
+    copyText(d.answer + (refs ? "\n\n" + refs : ""), "已复制答案与出处");
+    return;
+  }
+
+  /* 示例卡 */
+  const cap = e.target.closest(".cap");
+  if (cap){ ta.value = cap.dataset.q; autoGrow(); submit(); return; }
+
+  /* 历史项 */
+  const hi = e.target.closest(".hitem");
+  if (hi){
+    S.active = hi.dataset.id;
+    renderOut(); renderHist();
+    scroll.scrollTop = 0;
+    setDrawer(false);
+    return;
+  }
+
+  if (e.target.closest("#newBtn")){ newChat(); return; }
+  if (e.target.closest("#histBtn")){ setDrawer(!S.drawer); return; }
+  if (e.target.closest("#drawerClose") || e.target.id === "scrim"){ setDrawer(false); return; }
+});
+
+/* 复制：优先 Clipboard API，非安全上下文退回 execCommand */
+function copyText(text, okMsg){
+  const done = () => toast(okMsg);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+  function fallback(){
+    try{
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      document.body.removeChild(t);
+      done();
+    }catch(e){
+      toast("复制失败，请手动选择文本");
+    }
+  }
+}
+
+/* ============================================================
+   提交
+   ============================================================ */
+async function submit(){
+  const q = ta.value.trim();
+  if (!q || S.busy) return;
+
+  S.busy = true; go.disabled = true;
+  ta.value = ""; autoGrow();
+
+  $("#blank").style.display = "none";
+  app.classList.add("has");
+
+  /* 加载态：诚实计时，不假装阶段 */
+  out.innerHTML = `<div class="loading">
+    <p class="lq">${esc(q)}</p>
+    <div class="sk a"></div><div class="sk b"></div><div class="sk c"></div><div class="sk d"></div>
+    <p class="timer"><i></i>检索与生成中 · <span id="el">0.0</span> s</p>
+  </div>`;
+  scroll.scrollTop = 0;
+
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    const el = document.getElementById("el");
+    if (el) el.textContent = ((performance.now() - t0) / 1000).toFixed(1);
+  }, 100);
+
+  try{
+    const r = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q, user_id: "web", role: "process"})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || ("HTTP " + r.status));
+
+    d.__id = "q" + (++S.seq);
+    S.items.push({id: d.__id, q, data: d});
+    S.active = d.__id;
+
+    renderOut(); renderHist();
+    scroll.scrollTop = 0;
+  }catch(err){
+    out.innerHTML = `<div class="ans">
+      <div class="ans-h"><span class="vd bad">请求失败</span></div>
+      <div class="fail">
+        <p class="t">这次没拿到回答</p>
+        <p class="d">${esc(err.message || String(err))}</p>
+        <p class="d" style="margin-top:6px;color:var(--ink-3)">
+          服务可能正在加载模型，或数据库/检索依赖未就绪。稍等十几秒再试一次；连续失败请查服务日志。
+        </p>
+      </div>
+    </div>`;
+  }finally{
+    clearInterval(tick);
+    S.busy = false; go.disabled = false;
+    ta.focus();
+  }
+}
+go.onclick = submit;
+
+/* ============================================================
+   初始化
+   ============================================================ */
+
+/* 窄屏占位文案收短，避免在 390px 下折成两行把输入框撑高 */
+const PH_WIDE  = "描述你要查的工艺参数、不良现象或统计口径…";
+const PH_NARROW = "描述要查的参数或统计口径…";
+function syncPh(){ ta.placeholder = window.innerWidth < 520 ? PH_NARROW : PH_WIDE; }
+syncPh();
+window.addEventListener("resize", syncPh);
+
+autoGrow();
+renderHist();
+})();
+</script>
+</body>
+</html>

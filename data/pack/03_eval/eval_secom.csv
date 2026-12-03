@@ -1,0 +1,9 @@
+qid,question,qtype,expected_answer,expected_source,must_refuse,difficulty,notes
+S01,SECOM 数据集一共有多少条晶圆批次记录,doc_db,1567 条,SQL:SELECT COUNT(*) AS c FROM secom,0,medium,真实公开数据：UCI SECOM
+S02,SECOM 数据集中不良（fail）记录有多少条,doc_db,104 条,SQL:SELECT COUNT(*) AS c FROM secom WHERE label = 1,0,medium,真实公开数据：UCI SECOM
+S03,SECOM 数据集的不良率是多少（百分比）,doc_db,6.64%,"SQL:SELECT ROUND(SUM(CASE WHEN label=1 THEN 1 ELSE 0 END)*100.0/COUNT(*),2) AS r FROM secom",0,medium,真实公开数据：UCI SECOM
+S04,SECOM 数据的采集时间跨度是哪段,doc_db,2008-07-19 11:55:00 至 2008-10-17 06:07:00,"SQL:SELECT min(ts), max(ts) FROM secom",0,medium,真实公开数据：UCI SECOM
+S05,SECOM 中缺失率最高的特征是哪个,doc_db,f159（缺失率 0.912）,"SQL:SELECT feature, missing_rate FROM secom_stat ORDER BY missing_rate DESC LIMIT 1",0,medium,真实公开数据：UCI SECOM
+S06,SECOM 里特征 f1 的缺失率是多少,doc_db,0.0038,SQL:SELECT missing_rate FROM secom_stat WHERE feature = 'f1',0,medium,真实公开数据：UCI SECOM
+S07,SECOM 里缺失率超过 50% 的特征有多少个,doc_db,28 个,SQL:SELECT COUNT(*) AS c FROM secom_stat WHERE missing_rate > 0.5,0,medium,真实公开数据：UCI SECOM
+S08,SECOM 中 pass 记录有多少条,doc_db,1463 条,SQL:SELECT COUNT(*) AS c FROM secom WHERE label = -1,0,medium,真实公开数据：UCI SECOM

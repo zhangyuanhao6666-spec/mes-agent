@@ -1,0 +1,39 @@
+# 角色 -> 可见文档类型 / 可见工位 / 是否允许写操作
+# doc_types 的取值必须与 docs_manifest.csv 的 doc_type 一致：
+#   SOP / INSPECTION / MANUAL / 8D / ECN / DRAWING
+roles:
+  operator:
+    # 操作工只看本工序怎么干，看不到 8D、ECN 与图纸全尺寸
+    doc_types: [SOP]
+    work_centers: [WC-CUT, WC-CNC, WC-WASH, WC-ASM]
+    can_write: false
+    deny_reason: 质量分析与变更影响不在操作工职责内
+
+  process:
+    # 工艺能看到变更与图纸，但看不到 8D 的客户信息
+    doc_types: [SOP, DRAWING, ECN, MANUAL]
+    work_centers: [all]
+    can_write: false
+
+  quality:
+    # 质量能看 8D 与检验标准，用于判定与追溯
+    doc_types: [SOP, INSPECTION, 8D, ECN, DRAWING]
+    work_centers: [all]
+    can_write: false
+
+  equipment:
+    doc_types: [MANUAL, SOP]
+    work_centers: [all]
+    can_write: false
+
+  manager:
+    doc_types: [all]
+    work_centers: [all]
+    can_write: false
+
+# 写操作（工单草稿）一律需要 human_confirm: true —— 这是硬规则，不给 agent 直接写库的权限
+write_policy:
+  draft_only: true          # 只生成草稿，不落库
+  human_confirm: true       # 必须人工确认后才执行
+  audit_log: true           # 每次写意图都要留痕
+  forbidden: [DELETE, UPDATE_WITHOUT_AUDIT]
